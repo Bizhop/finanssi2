@@ -1,11 +1,11 @@
 # Backend status
 
-Updated 2026-11-11. Production is live: the backend runs as one Docker container on an ARM64 `t4g.small` EC2 host behind Caddy at
+Updated 2026-11-26. Production is live: the backend runs as one Docker container (640 MiB limit) on an ARM64 `t4g.small` EC2 host shared with the Kirvespeli backend, behind Caddy at
 `https://api.finanssi.bizhop.fi`, with Aurora PostgreSQL Serverless v2; the frontend is at `https://finanssi.bizhop.fi`. Setup,
 releases and operations are in [infrastructure setup](../../aws/apps/finanssi2/README.md); local configuration is in the root README.
 
 - **Image.** A Java 25 multi-stage Dockerfile builds with the Gradle wrapper, pins JDK/JRE base images by digest, excludes local
-  Firebase credentials and runs as a nonroot user. JVM options (40% heap, `ExitOnOutOfMemoryError`) are set only there. Releases are
+  Firebase credentials and runs as a nonroot user. The Dockerfile's JVM options (40% heap, `ExitOnOutOfMemoryError`) are the default; the shared host overrides them with `JAVA_TOOL_OPTIONS` (50% heap, serial GC, `ExitOnOutOfMemoryError`). Releases are
   multi-platform and deployed by digest; the host runs the container hardened (read-only root, dropped capabilities).
 - **`prod` profile.** Imports injected DB config, verifies the TLS hostname against the pinned AWS RDS CA bundle, uses a small
   idle-closing Hikari pool for Aurora auto-pause, trusts proxy-forwarded headers and exposes a database-independent `/api/health/live`.
